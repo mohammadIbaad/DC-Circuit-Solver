@@ -202,13 +202,6 @@ function parseValue(s) {
 /* ---------- drawing ---------- */
 const line = (x1, y1, x2, y2, extra = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
 const leads = e => line(-40, 0, -e, 0) + line(e, 0, 40, 0);
-function bands(v) {
-  const C = ['#000', '#7b3f00', '#d00', '#f80', '#fd0', '#0a0', '#06c', '#808', '#888', '#fff'];
-  let e = Math.floor(Math.log10(v)) - 1, d = Math.round(v / 10 ** e);
-  if (d >= 100) { d /= 10; e++; }
-  return [C[Math.floor(d / 10)], C[d % 10], e === -1 ? '#c9a227' : e === -2 ? '#bbb' : C[e] || '#000', '#c9a227']
-    .map((col, i) => `<rect x="${[-17, -9, -1, 13][i]}" y="-10" width="5" height="20" fill="${col}" stroke="none"/>`).join('');
-}
 function symbol(c, r) {
   const t = c.type, on = r && Math.abs(r.i) > 5e-4;
   const ring = (n, letter) => leads(n) + `<circle class="box" r="${n}"/>` + (letter ? `<text y="5">${letter}</text>` : '');
@@ -222,9 +215,7 @@ function symbol(c, r) {
   if (t === 'AM') return ring(16, 'A');
   if (t === 'SW2') return line(-40, 0, -18, 0) + line(18, -20, 40, -20) + line(18, 20, 40, 20) + line(-18, 0, 18, c.closed ? -20 : 20, 'stroke-width="4"') + '<circle cx="-18" r="3"/><circle cx="18" cy="-20" r="3"/><circle cx="18" cy="20" r="3"/>';
   const real = store.settings.real;
-  if (c.type === 'R') return leads(24) + (real
-    ? `<rect x="-24" y="-11" width="48" height="22" rx="8" style="fill:#d9b779"/>${bands(c.value)}`
-    : '<rect class="box" x="-24" y="-9" width="48" height="18"/>');
+  if (c.type === 'R') return leads(24) + '<path d="M-24 0l4-10l8 20l8-20l8 20l8-20l8 20l4-10" stroke-linejoin="round" stroke-linecap="round"/>';
   if (c.type === 'V') return real
     ? leads(24) + '<rect x="-24" y="-15" width="48" height="30" rx="4" style="fill:#333"/><rect x="-24" y="-15" width="18" height="30" rx="4" style="fill:#c8702a"/><path d="M-20 0h10m-5-5v10M9 0h10" style="stroke:#fff"/>'
     : leads(6) + line(-6, -16, -6, 16) + line(6, -8, 6, 8, 'stroke-width="6"') + '<path d="M-20-10h8m-4-4v8"/>';
